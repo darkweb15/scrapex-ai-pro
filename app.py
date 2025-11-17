@@ -99,37 +99,17 @@ def send_notification(subject: str, body: str):
         except Exception as e:
             logging.error(f"Pushbullet error: {e}")
 
-# Scraping Functions (Simplified for demo - replace with your full logic)
-def collect_gmaps_links(general_search_term, categories, zipcodes, scroll_pause, max_scrolls, headless_mode, progress_ph, status_ph):
-    status_ph.info("🔗 Collecting Google Maps URLs...")
-    time.sleep(2)
-    st.session_state.overall_progress = 0.5
-    st.session_state.link_count = 10
-    collected = [("https://maps.google.com/example", "restaurant", "76107") for _ in range(10)]
-    status_ph.success(f"✅ Collected {len(collected)} links")
-    return collected
-
-def scrape_selected_range(links, timeout, headless, workers, progress_ph, status_ph):
-    status_ph.info("🔍 Scraping business details...")
-    time.sleep(2)
-    st.session_state.overall_progress = 1.0
-    st.session_state.scraped_count = len(links)
-    results = []
-    for url, query, zipc in links:
-        results.append({
-            "Name": "Sample Business", "Address": "123 Main St", "City": "Fort Worth",
-            "State": "TX", "Phone": "555-1234", "Website": "example.com",
-            "Final Email": "info@example.com", "Rating": "4.5", "Reviews Count": "100"
-        })
-    status_ph.success("✅ Scraping complete")
-    return results
+# Import real scraper
+from scraper import collect_gmaps_links, scrape_selected_range
 
 def run_full_scraping_process(general_search_term, categories, zipcodes, scroll_pause, max_scrolls, scrape_timeout, headless_mode, max_workers, progress_ph, status_ph):
     st.session_state.scraping_in_progress = True
     st.session_state.stop_scraping = False
-    collected_links = collect_gmaps_links(general_search_term, categories, zipcodes, scroll_pause, max_scrolls, headless_mode, progress_ph, status_ph)
+    collected_links = collect_gmaps_links(general_search_term, categories, zipcodes, scroll_pause, max_scrolls, headless_mode, build_chrome, progress_ph, status_ph)
+    st.session_state.link_count = len(collected_links)
     if collected_links and not st.session_state.stop_scraping:
-        detailed_results = scrape_selected_range(collected_links, scrape_timeout, headless_mode, max_workers, progress_ph, status_ph)
+        detailed_results = scrape_selected_range(collected_links, scrape_timeout, headless_mode, max_workers, build_chrome, progress_ph, status_ph)
+        st.session_state.scraped_count = len(detailed_results)
         if detailed_results:
             st.session_state.results_df = pd.DataFrame(detailed_results)
             st.session_state.current_status = f"✅ Complete! Found {len(st.session_state.results_df)} results"
