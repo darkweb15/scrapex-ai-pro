@@ -315,14 +315,14 @@ with tab3:
             if 'City' in df.columns:
                 city_counts = df['City'].value_counts().head(10)
                 fig = px.bar(x=city_counts.index, y=city_counts.values, title="Top 10 Cities", labels={'x': 'City', 'y': 'Count'})
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width='stretch')
         with col2:
             if 'Rating' in df.columns:
                 fig = px.histogram(df, x='Rating', title="Rating Distribution", nbins=20)
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width='stretch')
         st.markdown("---")
         st.subheader("📋 Data Table")
-        st.dataframe(df, use_container_width=True, height=400)
+        st.dataframe(df, width='stretch', height=400)
         col1, col2 = st.columns(2)
         with col1:
             st.download_button("💾 Download CSV", df.to_csv(index=False).encode('utf-8'), "results.csv", "text/csv")
