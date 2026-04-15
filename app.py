@@ -1,7 +1,6 @@
 import streamlit as st
-import time, re, requests, io, random, urllib.parse
+import time, requests, io, random, urllib.parse
 import pandas as pd
-import usaddress
 from datetime import timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import logging
@@ -21,10 +20,7 @@ from email.mime.multipart import MIMEMultipart
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException, NoSuchElementException, WebDriverException, ElementClickInterceptedException
+from selenium.common.exceptions import WebDriverException
 from webdriver_manager.chrome import ChromeDriverManager
 
 # Configure Logging
@@ -51,8 +47,6 @@ DEFAULT_CATEGORIES = ["Restaurants", "Liquor Stores", "QSR", "Bakery", "Coffee S
 DEFAULT_ZIPS = ["76107 in Fort Worth"]
 USERNAME, PASSWORD = "bhargav", "uncode12"
 
-EMAIL_REGEX = re.compile(r"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}")
-PHONE_REGEX = re.compile(r'(\+?\d[\d\s\-\(\)]{7,})')
 USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15",
@@ -99,8 +93,15 @@ def send_notification(subject: str, body: str):
         except Exception as e:
             logging.error(f"Pushbullet error: {e}")
 
-# Import real scraper
-from scraper import collect_gmaps_links, scrape_selected_range
+# Import scraping functions for reuse
+from scraper import (
+    collect_gmaps_links,
+    scrape_selected_range,
+    find_emails,
+    extract_phone,
+    EMAIL_REGEX,
+    PHONE_REGEX,
+)
 
 def run_full_scraping_process(general_search_term, categories, zipcodes, scroll_pause, max_scrolls, scrape_timeout, headless_mode, max_workers, progress_ph, status_ph):
     st.session_state.scraping_in_progress = True
